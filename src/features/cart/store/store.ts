@@ -4,8 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { ID, Product } from '@/features/products/types'
-import { CART_STORAGE_KEY, MAX_QUANTITY, MIN_QUANTITY } from './constants'
-import type { CartItem } from './types'
+import { CART_STORAGE_KEY, MAX_QUANTITY, MIN_QUANTITY } from '../constants'
+import type { CartItem } from '../types'
 
 type CartState = {
   items: CartItem[]

@@ -3,9 +3,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { AUTH_STORE_KEY } from './constants'
-import { authService } from './services/authService'
-import type { AuthUser, LoginCredentials, OAuthProfile, SignupData } from './types'
+import { AUTH_STORE_KEY } from '../constants'
+import { authService } from '../services/authService'
+import type { AuthUser, LoginCredentials, OAuthProfile, SignupData } from '../types'
 
 type AuthState = {
   user: AuthUser | null

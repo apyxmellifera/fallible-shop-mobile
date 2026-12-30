@@ -6,7 +6,7 @@ import { z } from 'zod'
 export const addressSchema = z.object({
   firstName: z.string().min(2, 'First name is required'),
   lastName: z.string().min(2, 'Last name is required'),
-  email: z.string().email('Enter a valid email address'),
+  email: z.email('Enter a valid email address'),
   phone: z.string().regex(/^[+\d\s()-]{7,20}$/, 'Enter a valid phone number'),
   street: z.string().min(3, 'Street address is required'),
   apartment: z.string().optional(),

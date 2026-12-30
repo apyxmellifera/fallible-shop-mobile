@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Product, ID } from '@/features/products/types'
-import { WISHLIST_STORAGE_KEY } from './constants'
+import { WISHLIST_STORAGE_KEY } from '../constants'
 
 type WishlistState = {
   items: Product[]
