@@ -1,19 +1,21 @@
 // src/app/(tabs)/cart.tsx
 
-import { useRouter } from 'expo-router'
 import { Minus, Plus, Trash2 } from 'lucide-react-native'
 import { useColorScheme } from 'nativewind'
 import { FlatList, Image, Pressable, Text, View } from 'react-native'
 import { AppHeader } from '@/components/layout'
 import { Button } from '@/components/ui/Button'
+import { CouponBox } from '@/features/cart/components/CouponBox'
 import { useCart, type CartItem } from '@/features/cart'
-import { ROUTES, productRoute } from '@/routes'
+import { ROUTES, productRoute, useAppNavigation } from '@/routes'
+
+// Show the shortcut only when the cart is light, as the spare space is otherwise empty
+const FEW_ITEMS = 5
 
 const Cart = () => {
-  const router = useRouter()
+  const { go, canGoBack } = useAppNavigation()
   const { colorScheme } = useColorScheme()
-  const isDark = colorScheme === 'dark'
-  const iconColor = isDark ? '#ffffff' : '#111827'
+  const iconColor = colorScheme === 'dark' ? '#ffffff' : '#111827'
   const {
     items,
     isEmpty,
@@ -29,7 +31,7 @@ const Cart = () => {
 
   const renderItem = ({ item }: { item: CartItem }) => (
     <View className="flex-row gap-3 border-b border-line py-4">
-      <Pressable onPress={() => router.navigate(productRoute(item.product.id))}>
+      <Pressable onPress={() => go(productRoute(item.product.id))}>
         <Image source={{ uri: item.product.thumbnail }} className="h-20 w-20 rounded-md bg-line" />
       </Pressable>
 
@@ -78,7 +80,7 @@ const Cart = () => {
 
   return (
     <View className="flex-1 page-background">
-      <AppHeader title="Cart" canGoBack={false} />
+      <AppHeader title="Cart" canGoBack={canGoBack} />
 
       {isEmpty ? (
         <View className="flex-1 items-center justify-center gap-4 p-6">
@@ -87,7 +89,7 @@ const Cart = () => {
             Add a product from the shop and it will appear here.
           </Text>
           <View className="w-full">
-            <Button label="Continue shopping" onPress={() => router.navigate(ROUTES.SHOP)} />
+            <Button label="Continue shopping" onPress={() => go(ROUTES.SHOP)} />
           </View>
         </View>
       ) : (
@@ -97,10 +99,22 @@ const Cart = () => {
             keyExtractor={(item) => String(item.id)}
             renderItem={renderItem}
             contentContainerStyle={{ paddingHorizontal: 16 }}
+            ListFooterComponent={
+              itemCount < FEW_ITEMS ? (
+                <Pressable
+                  onPress={() => go(ROUTES.SHOP)}
+                  accessibilityRole="link"
+                  className="items-center py-5"
+                >
+                  <Text className="text-sm font-medium text-brand">Continue shopping</Text>
+                </Pressable>
+              ) : undefined
+            }
           />
 
-          {/* Order summary, pinned above the tab bar */}
           <View className="gap-2 border-t border-line bg-page px-4 py-4">
+            <CouponBox />
+            <View className="my-1" />
             <SummaryRow label={`Subtotal (${itemCount} items)`} value={`$${subtotal.toFixed(2)}`} />
             <SummaryRow label="Shipping" value={shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`} />
             <SummaryRow label="Tax" value={`$${tax.toFixed(2)}`} />
@@ -108,7 +122,7 @@ const Cart = () => {
             <View className="my-1 border-t border-line" />
             <SummaryRow label="Total" value={`$${total.toFixed(2)}`} bold />
             <View className="mt-2">
-              <Button label="Checkout" size="lg" onPress={() => router.navigate(ROUTES.CHECKOUT)} />
+              <Button label="Checkout" size="lg" onPress={() => go(ROUTES.CHECKOUT)} />
             </View>
           </View>
         </>
@@ -117,7 +131,15 @@ const Cart = () => {
   )
 }
 
-const SummaryRow = ({ label, value, bold = false }: { label: string; value: string; bold?: boolean }) => (
+const SummaryRow = ({
+  label,
+  value,
+  bold = false,
+}: {
+  label: string
+  value: string
+  bold?: boolean
+}) => (
   <View className="flex-row justify-between">
     <Text className={bold ? 'text-base font-bold text-primary' : 'text-sm text-secondary'}>
       {label}

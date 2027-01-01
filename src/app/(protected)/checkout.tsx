@@ -1,4 +1,4 @@
-// src/app/checkout.tsx
+// src/app/(protected)/checkout.tsx
 
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
@@ -25,7 +25,7 @@ const CheckoutScreen = () => {
   const insets = useSafeAreaInsets()
   const { step: stepParam } = useLocalSearchParams<{ step?: string }>()
 
-  const { items, subtotal, tax, discount, clearCart } = useCart()
+  const { items, subtotal, tax, discount, couponCode, clearCart } = useCart()
   const {
     shippingAddress,
     shippingMethod,
@@ -74,6 +74,7 @@ const CheckoutScreen = () => {
         shipping: shippingMethod.price,
         tax,
         discount,
+        couponCode: couponCode ?? undefined,
       })
 
       // Set first, so the empty-cart guard stays off while the cart is cleared
